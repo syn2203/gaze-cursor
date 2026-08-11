@@ -45,7 +45,7 @@ body {
   background-repeat: no-repeat;
   background-size: contain;
   pointer-events: auto;
-  transform: rotate(var(--heading, 0deg));
+  transform: rotate(var(--heading, 0deg)) scaleX(var(--facing, 1));
   transform-origin: center;
   will-change: transform;
 }

@@ -198,7 +198,13 @@ export class PetApp {
     );
     this.renderer.setPhase(phase);
     this.pet.style.setProperty('--heading', `${this.motion.angle}deg`);
-    this.document.body.classList.toggle('scared', this.motion.boostUntil > Date.now());
+    const now = Date.now();
+    const scared = now < this.motion.boostUntil;
+    const mood = scared ? 'scare' : this.motion.paused ? 'idle' : 'walk';
+    this.renderer.setMood?.(mood);
+    this.renderer.setSpeed?.(this.motion.speed / this.motion.options.normalSpeed);
+    this.renderer.setFacing?.(this.motion.dx < 0 ? -1 : 1);
+    this.document.body.classList.toggle('scared', scared);
     if (!this.motion.paused && !this.motion.dragging) void this.moveWindow();
   }
 }

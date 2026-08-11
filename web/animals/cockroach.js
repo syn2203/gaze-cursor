@@ -9,27 +9,18 @@ export const cockroach = {
     bubble: '吓！'
   },
   renderer: {
-    type: 'insect-mesh',
+    type: 'video',
     options: {
       maxSize: 560,
-      mesh: { columns: 48, rows: 64 },
-      deformation: {
-        outward: [0.13, 0.38],
-        legPivotX: [0.48, 0.52],
-        legs: [
-          { pivotY: 0.39, center: 0.39, radius: 0.13, amplitude: 0.130, phase: 0 },
-          { pivotY: 0.54, center: 0.54, radius: 0.12, amplitude: 0.145, phase: Math.PI * 2 / 3 },
-          { pivotY: 0.69, center: 0.72, radius: 0.17, amplitude: 0.120, phase: Math.PI * 4 / 3 }
-        ],
-        antenna: {
-          pivotX: [0.49, 0.51],
-          pivotY: 0.29,
-          startY: 0.20,
-          endY: 0.32,
-          amplitude: 0.080,
-          speed: 0.55,
-          sidePhase: 0.85
-        }
+      clips: {
+        walk: 'assets/clips/walk.mp4',
+        idle: 'assets/clips/idle.mp4',
+        scare: 'assets/clips/scare.mp4'
+      },
+      key: {
+        sensitivity: 0.14,
+        smooth: 0.07,
+        despill: 0.5
       }
     }
   },
