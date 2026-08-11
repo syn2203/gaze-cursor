@@ -32,7 +32,3 @@ assets/rig-parts/
 # ============ Python 缓存（scripts/ 目录） ============
 __pycache__/
 *.pyc
-
-# ============ 视频烘焙中间产物 / Python 环境 ============
-assets/video-frames/
-.venv/

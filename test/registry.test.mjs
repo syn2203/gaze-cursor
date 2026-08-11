@@ -7,15 +7,14 @@ test('cockroach dependencies and interactions resolve from the registry', () => 
   const registry = createPetRegistry();
   const resolved = resolveAnimal(registry, 'cockroach');
 
-  assert.equal(resolved.animal.renderer.type, 'video');
+  assert.equal(resolved.animal.renderer.type, 'insect-mesh');
   assert.equal(resolved.animal.motion.type, 'wander');
   assert.equal(resolved.animal.interactions.click, 'scare');
   assert.deepEqual(
     resolved.animal.interactions.menu.filter(Boolean),
     ['pause', 'turbo', 'reset', 'quit']
   );
-  assert.ok(resolved.animal.renderer.options.clips.walk);
-  assert.ok(resolved.animal.renderer.options.clips.scare);
+  assert.equal(resolved.animal.renderer.options.deformation.legs.length, 3);
 });
 
 test('a new animal can compose custom renderer, motion, click, and menu behavior', () => {
