@@ -1,0 +1,45 @@
+export const cockroach = {
+  id: 'cockroach',
+  view: {
+    title: '小强桌宠',
+    stageLabel: '小强桌面宠物',
+    alt: '一只会爬行的蟑螂桌宠',
+    className: 'cockroach',
+    source: 'assets/cockroach-sprite.png',
+    bubble: '吓！'
+  },
+  renderer: {
+    type: 'insect-mesh',
+    options: {
+      maxSize: 560,
+      mesh: { columns: 48, rows: 64 },
+      deformation: {
+        outward: [0.13, 0.38],
+        legPivotX: [0.48, 0.52],
+        legs: [
+          { pivotY: 0.39, center: 0.39, radius: 0.13, amplitude: 0.130, phase: 0 },
+          { pivotY: 0.54, center: 0.54, radius: 0.12, amplitude: 0.145, phase: Math.PI * 2 / 3 },
+          { pivotY: 0.69, center: 0.72, radius: 0.17, amplitude: 0.120, phase: Math.PI * 4 / 3 }
+        ],
+        antenna: {
+          pivotX: [0.49, 0.51],
+          pivotY: 0.29,
+          startY: 0.20,
+          endY: 0.32,
+          amplitude: 0.080,
+          speed: 0.55,
+          sidePhase: 0.85
+        }
+      }
+    }
+  },
+  motion: {
+    type: 'wander',
+    gaitCycleDistance: 58,
+    options: {}
+  },
+  interactions: {
+    click: 'scare',
+    menu: ['pause', 'turbo', null, 'reset', null, 'quit']
+  }
+};
