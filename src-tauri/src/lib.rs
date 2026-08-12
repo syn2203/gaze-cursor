@@ -279,6 +279,9 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("main") {
                 move_to_home(&window)?;
             }
+            for index in 2..=MAX_PET_COUNT {
+                create_pet_window(app.handle(), index)?;
+            }
             for index in 1..=HOLE_COUNT {
                 create_hole_window(app.handle(), index)?;
             }
