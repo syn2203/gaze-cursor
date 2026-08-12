@@ -123,13 +123,40 @@ fn pet_count(app: &AppHandle) -> u8 {
         .count() as u8
 }
 
+#[cfg(target_os = "macos")]
+fn set_mac_window_level(
+    window: &WebviewWindow,
+    level: objc2_app_kit::NSWindowLevel,
+) -> Result<(), String> {
+    let window = window.clone();
+    window
+        .clone()
+        .run_on_main_thread(move || {
+            if let Ok(pointer) = window.ns_window() {
+                let native_window: &objc2_app_kit::NSWindow = unsafe { &*pointer.cast() };
+                native_window.setLevel(level);
+            }
+        })
+        .map_err(|error| error.to_string())
+}
+
+#[cfg(target_os = "macos")]
+fn raise_pet_window(window: &WebviewWindow) -> Result<(), String> {
+    set_mac_window_level(window, objc2_app_kit::NSFloatingWindowLevel + 1)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn raise_pet_window(window: &WebviewWindow) -> Result<(), String> {
+    window
+        .set_always_on_top(false)
+        .and_then(|_| window.set_always_on_top(true))
+        .map_err(|error| error.to_string())
+}
+
 fn raise_pet_windows(app: &AppHandle) -> Result<(), String> {
     for index in 1..=MAX_PET_COUNT {
         if let Some(window) = app.get_webview_window(&pet_label(index)) {
-            window
-                .set_always_on_top(false)
-                .and_then(|_| window.set_always_on_top(true))
-                .map_err(|error| error.to_string())?;
+            raise_pet_window(&window)?;
         }
     }
     Ok(())
@@ -184,6 +211,8 @@ fn create_hole_window(app: &AppHandle, index: u8) -> Result<(), String> {
         .map_err(|error| error.to_string())?
         .build()
         .map_err(|error| error.to_string())?;
+    #[cfg(target_os = "macos")]
+    set_mac_window_level(&window, objc2_app_kit::NSFloatingWindowLevel)?;
     move_hole_to_position(&window, index)
 }
 
