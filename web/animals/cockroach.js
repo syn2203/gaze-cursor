@@ -11,7 +11,7 @@ export const cockroach = {
   renderer: {
     type: 'insect-mesh',
     options: {
-      maxSize: 560,
+      maxSize: 280,
       mesh: { columns: 48, rows: 64 },
       deformation: {
         outward: [0.13, 0.38],

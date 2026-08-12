@@ -39,8 +39,8 @@ body {
 #pet {
   --heading: 0deg;
   width: auto;
-  max-width: 92%;
-  height: 92%;
+  max-width: 46%;
+  height: 46%;
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
