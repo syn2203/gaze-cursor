@@ -14,6 +14,25 @@
 
     <div id="hole" role="img" aria-label="可拖动的小强洞穴" hidden></div>
 
+    <section id="settings" aria-labelledby="settings-title" hidden>
+      <header>
+        <p>DESKTOP INSECTS</p>
+        <h1 id="settings-title">桌宠设置</h1>
+      </header>
+      <fieldset>
+        <legend>昆虫种类</legend>
+        <div class="insect-options" data-insect-list></div>
+      </fieldset>
+      <fieldset>
+        <legend>桌宠数量</legend>
+        <div class="count-setting">
+          <input type="range" min="1" max="8" step="1" data-pet-count>
+          <output data-pet-count-value></output>
+        </div>
+      </fieldset>
+      <p class="settings-status" data-settings-status>设置会立即应用</p>
+    </section>
+
     <nav id="pet-menu" aria-label="桌宠菜单" hidden></nav>
 
     <script type="module" src="main.js"></script>

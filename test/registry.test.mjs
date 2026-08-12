@@ -13,9 +13,23 @@ test('cockroach dependencies and interactions resolve from the registry', () => 
   assert.equal(resolved.animal.interactions.click, 'scare');
   assert.deepEqual(
     resolved.animal.interactions.menu.filter(Boolean),
-    ['pause', 'turbo', 'decrease-count', 'increase-count', 'reset', 'quit']
+    ['settings', 'pause', 'turbo', 'decrease-count', 'increase-count', 'reset', 'quit']
   );
   assert.equal(resolved.animal.renderer.options.deformation.legs.length, 3);
+});
+
+test('the registry exposes all realistic insect choices', () => {
+  const animals = createPetRegistry().animals.values();
+
+  assert.deepEqual(
+    animals.map((animal) => animal.id),
+    ['cockroach', 'ant', 'rhinoceros-beetle', 'cricket', 'ladybug', 'spider']
+  );
+  for (const animal of animals) {
+    assert.match(animal.view.source, /\.png$/);
+    assert.ok([3, 4].includes(animal.renderer.options.deformation.legs.length));
+  }
+  assert.equal(animals.at(-1).renderer.options.deformation.legs.length, 4);
 });
 
 test('a new animal can compose custom renderer, motion, click, and menu behavior', () => {

@@ -39,6 +39,13 @@ export const defaultActions = [
     }
   },
   {
+    id: 'settings',
+    label: '设置…',
+    async run({ invoke }) {
+      await invoke('open_settings_window');
+    }
+  },
+  {
     id: 'reset',
     label: '回到右下角',
     async run({ resetWindow }) {

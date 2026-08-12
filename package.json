@@ -6,7 +6,7 @@
   "scripts": {
     "start": "tauri dev",
     "build": "tauri build",
-    "check": "node --check web/main.js && node --check web/bootstrap.js && node --check web/app/pet-app.js && node --check web/app/hole-app.js && node --check web/core/registry.js && node --check web/actions/default-actions.js && node --check web/animals/cockroach.js && node --check web/motions/wander-motion.js && node --check web/renderers/insect-mesh-renderer.js && node --check web/scenes/tunnel-scene.js && cargo check --manifest-path src-tauri/Cargo.toml",
+    "check": "node --check web/main.js && node --check web/bootstrap.js && node --check web/app/pet-app.js && node --check web/app/hole-app.js && node --check web/app/settings-app.js && node --check web/core/registry.js && node --check web/actions/default-actions.js && node --check web/animals/cockroach.js && node --check web/animals/realistic-insects.js && node --check web/motions/wander-motion.js && node --check web/renderers/insect-mesh-renderer.js && node --check web/scenes/tunnel-scene.js && cargo check --manifest-path src-tauri/Cargo.toml",
     "test": "node --test && cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "dependencies": {

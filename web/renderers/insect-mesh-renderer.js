@@ -6,11 +6,11 @@ const VERTEX_SHADER = `
   uniform vec2 u_bodyMotion;
   uniform vec2 u_outward;
   uniform vec2 u_legPivotX;
-  uniform vec3 u_legPivotY;
-  uniform vec3 u_legCenter;
-  uniform vec3 u_legRadius;
-  uniform vec3 u_legAmplitude;
-  uniform vec3 u_legPhase;
+  uniform vec4 u_legPivotY;
+  uniform vec4 u_legCenter;
+  uniform vec4 u_legRadius;
+  uniform vec4 u_legAmplitude;
+  uniform vec4 u_legPhase;
   uniform vec2 u_antennaPivotX;
   uniform vec4 u_antennaShape;
   uniform vec2 u_antennaMotion;
@@ -45,12 +45,15 @@ const VERTEX_SHADER = `
     float frontWave = sin(u_phase + u_legPhase.x + oppositePhase) * u_legAmplitude.x;
     float middleWave = sin(u_phase + u_legPhase.y + oppositePhase) * u_legAmplitude.y;
     float rearWave = sin(u_phase + u_legPhase.z + oppositePhase) * u_legAmplitude.z;
+    float fourthWave = sin(u_phase + u_legPhase.w + oppositePhase) * u_legAmplitude.w;
     point = bend(point, vec2(pivotX, u_legPivotY.x), frontWave * side,
       outward * band(point.y, u_legCenter.x, u_legRadius.x));
     point = bend(point, vec2(pivotX, u_legPivotY.y), middleWave * side,
       outward * band(point.y, u_legCenter.y, u_legRadius.y));
     point = bend(point, vec2(pivotX, u_legPivotY.z), rearWave * side,
       outward * band(point.y, u_legCenter.z, u_legRadius.z));
+    point = bend(point, vec2(pivotX, u_legPivotY.w), fourthWave * side,
+      outward * band(point.y, u_legCenter.w, u_legRadius.w));
 
     float antennaPivotX = side > 0.0 ? u_antennaPivotX.x : u_antennaPivotX.y;
     float antennaWave = sin(u_phase * u_antennaMotion.x + side * u_antennaMotion.y)
@@ -127,16 +130,22 @@ function setVector(gl, program, name, values) {
 }
 
 function setDeformation(gl, program, profile) {
-  if (profile.legs.length !== 3) throw new Error('The insect mesh renderer requires three leg pairs');
+  if (profile.legs.length < 3 || profile.legs.length > 4) {
+    throw new Error('The mesh renderer supports three or four leg pairs');
+  }
+  const legs = [...profile.legs];
+  if (legs.length === 3) {
+    legs.push({ pivotY: 0.5, center: 0.5, radius: 1, amplitude: 0, phase: 0 });
+  }
   const body = profile.body ?? { sway: 0, speed: 1 };
   setVector(gl, program, 'u_bodyMotion', [body.sway, body.speed]);
   setVector(gl, program, 'u_outward', profile.outward);
   setVector(gl, program, 'u_legPivotX', profile.legPivotX);
-  setVector(gl, program, 'u_legPivotY', profile.legs.map((leg) => leg.pivotY));
-  setVector(gl, program, 'u_legCenter', profile.legs.map((leg) => leg.center));
-  setVector(gl, program, 'u_legRadius', profile.legs.map((leg) => leg.radius));
-  setVector(gl, program, 'u_legAmplitude', profile.legs.map((leg) => leg.amplitude));
-  setVector(gl, program, 'u_legPhase', profile.legs.map((leg) => leg.phase));
+  setVector(gl, program, 'u_legPivotY', legs.map((leg) => leg.pivotY));
+  setVector(gl, program, 'u_legCenter', legs.map((leg) => leg.center));
+  setVector(gl, program, 'u_legRadius', legs.map((leg) => leg.radius));
+  setVector(gl, program, 'u_legAmplitude', legs.map((leg) => leg.amplitude));
+  setVector(gl, program, 'u_legPhase', legs.map((leg) => leg.phase));
   setVector(gl, program, 'u_antennaPivotX', profile.antenna.pivotX);
   setVector(gl, program, 'u_antennaShape', [
     profile.antenna.pivotY,

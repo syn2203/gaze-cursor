@@ -1,11 +1,21 @@
 use serde::Serialize;
 use tauri::{
+    menu::{Menu, MenuItem},
+    tray::TrayIconBuilder,
     AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, Position, WebviewUrl,
     WebviewWindow, WebviewWindowBuilder,
 };
 
 const EDGE_MARGIN: f64 = 36.0;
 const MAX_PET_COUNT: u8 = 8;
+const ANIMAL_IDS: [&str; 6] = [
+    "cockroach",
+    "ant",
+    "rhinoceros-beetle",
+    "cricket",
+    "ladybug",
+    "spider",
+];
 const HOLE_COUNT: u8 = 4;
 const HOLE_WINDOW_SIZE: f64 = 112.0;
 const HOLE_POSITIONS: [(f64, f64); HOLE_COUNT as usize] =
@@ -36,6 +46,13 @@ struct HoleBounds {
     y: f64,
     width: f64,
     height: f64,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PetSettings {
+    animal_id: String,
+    pet_count: u8,
 }
 
 fn to_logical_position(position: PhysicalPosition<i32>, scale: f64) -> LogicalPosition<f64> {
@@ -123,6 +140,18 @@ fn pet_count(app: &AppHandle) -> u8 {
         .count() as u8
 }
 
+fn current_animal(app: &AppHandle) -> String {
+    app.get_webview_window("main")
+        .and_then(|window| window.url().ok())
+        .and_then(|url| {
+            url.query_pairs()
+                .find(|(key, _)| key == "animal")
+                .map(|(_, value)| value.into_owned())
+        })
+        .filter(|animal_id| ANIMAL_IDS.contains(&animal_id.as_str()))
+        .unwrap_or_else(|| "cockroach".to_string())
+}
+
 #[cfg(target_os = "macos")]
 fn set_mac_window_level(
     window: &WebviewWindow,
@@ -171,6 +200,7 @@ fn create_pet_window(app: &AppHandle, index: u8) -> Result<(), String> {
         .cloned()
         .ok_or_else(|| "The pet window configuration is missing".to_string())?;
     config.label = pet_label(index);
+    config.url = WebviewUrl::App(format!("index.html?animal={}", current_animal(app)).into());
     config.focus = false;
     let window = WebviewWindowBuilder::from_config(app, &config)
         .map_err(|error| error.to_string())?
@@ -242,6 +272,70 @@ fn get_pet_count(app: AppHandle) -> u8 {
 }
 
 #[tauri::command]
+fn get_pet_settings(app: AppHandle) -> PetSettings {
+    PetSettings {
+        animal_id: current_animal(&app),
+        pet_count: pet_count(&app),
+    }
+}
+
+#[tauri::command]
+fn set_pet_animal(app: AppHandle, animal_id: String) -> Result<String, String> {
+    if !ANIMAL_IDS.contains(&animal_id.as_str()) {
+        return Err(format!("Unsupported animal: {animal_id}"));
+    }
+
+    for index in 1..=MAX_PET_COUNT {
+        if let Some(window) = app.get_webview_window(&pet_label(index)) {
+            let mut url = window.url().map_err(|error| error.to_string())?;
+            url.set_query(Some(&format!("animal={animal_id}")));
+            window.navigate(url).map_err(|error| error.to_string())?;
+        }
+    }
+
+    Ok(animal_id)
+}
+
+#[tauri::command]
+fn open_settings_window(app: AppHandle) -> Result<(), String> {
+    let window = match app.get_webview_window("settings") {
+        Some(window) => window,
+        None => create_settings_window(&app)?,
+    };
+    window.show().map_err(|error| error.to_string())?;
+    window.set_focus().map_err(|error| error.to_string())
+}
+
+fn create_settings_window(app: &AppHandle) -> Result<WebviewWindow, String> {
+    let window = WebviewWindowBuilder::new(
+        app,
+        "settings",
+        WebviewUrl::App("index.html?view=settings".into()),
+    )
+    .title("桌宠设置")
+    .inner_size(520.0, 620.0)
+    .resizable(false)
+    .decorations(true)
+    .transparent(false)
+    .always_on_top(false)
+    .shadow(true)
+    .visible(false)
+    .center()
+    .build()
+    .map_err(|error| error.to_string())?;
+    let persistent_window = window.clone();
+    window.on_window_event(move |event| {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            if let Err(error) = persistent_window.hide() {
+                eprintln!("Failed to hide settings: {error}");
+            }
+        }
+    });
+    Ok(window)
+}
+
+#[tauri::command]
 fn get_holes(app: AppHandle) -> Result<Vec<HoleBounds>, String> {
     (1..=HOLE_COUNT)
         .map(|id| {
@@ -305,6 +399,26 @@ fn quit_app(app: AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
+            let settings = MenuItem::with_id(app, "settings", "设置…", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>)?;
+            let tray_menu = Menu::with_items(app, &[&settings, &quit])?;
+            let mut tray = TrayIconBuilder::new()
+                .menu(&tray_menu)
+                .tooltip("桌面昆虫")
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "settings" => {
+                        if let Err(error) = open_settings_window(app.clone()) {
+                            eprintln!("Failed to open settings: {error}");
+                        }
+                    }
+                    "quit" => app.exit(0),
+                    _ => {}
+                });
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            tray.build(app)?;
+
             if let Some(window) = app.get_webview_window("main") {
                 move_to_home(&window)?;
             }
@@ -315,6 +429,7 @@ pub fn run() {
                 create_hole_window(app.handle(), index)?;
             }
             raise_pet_windows(app.handle())?;
+            create_settings_window(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -322,6 +437,9 @@ pub fn run() {
             move_pet_window,
             reset_pet_window,
             get_pet_count,
+            get_pet_settings,
+            set_pet_animal,
+            open_settings_window,
             get_holes,
             start_hole_drag,
             set_pet_count,

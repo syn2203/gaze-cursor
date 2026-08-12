@@ -2,6 +2,6 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Default permissions for the desktop pet window",
-  "windows": ["main", "pet-*", "hole-*"],
+  "windows": ["main", "pet-*", "hole-*", "settings"],
   "permissions": ["core:default"]
 }

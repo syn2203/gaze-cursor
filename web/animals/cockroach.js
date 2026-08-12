@@ -4,7 +4,7 @@ export const cockroach = {
     title: '小强桌宠',
     stageLabel: '小强桌面宠物',
     alt: '一只会爬行的蟑螂桌宠',
-    className: 'cockroach',
+    className: 'insect cockroach',
     source: 'assets/cockroach-sprite.png',
     bubble: '吓！'
   },
@@ -52,6 +52,6 @@ export const cockroach = {
   },
   interactions: {
     click: 'scare',
-    menu: ['pause', 'turbo', null, 'decrease-count', 'increase-count', null, 'reset', null, 'quit']
+    menu: ['settings', null, 'pause', 'turbo', null, 'decrease-count', 'increase-count', null, 'reset', null, 'quit']
   }
 };

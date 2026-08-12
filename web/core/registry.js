@@ -17,6 +17,10 @@ function createCollection(label) {
 
     has(id) {
       return items.has(id);
+    },
+
+    values() {
+      return [...items.values()];
     }
   };
 }
