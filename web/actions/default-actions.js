@@ -23,6 +23,22 @@ export const defaultActions = [
     }
   },
   {
+    id: 'decrease-count',
+    label: ({ petCount }) => `减少一只（现在 ${petCount} 只）`,
+    disabled: ({ petCount }) => petCount <= 1,
+    async run({ petCount, setPetCount }) {
+      await setPetCount(petCount - 1);
+    }
+  },
+  {
+    id: 'increase-count',
+    label: ({ petCount }) => `增加一只（现在 ${petCount} 只）`,
+    disabled: ({ petCount }) => petCount >= 8,
+    async run({ petCount, setPetCount }) {
+      await setPetCount(petCount + 1);
+    }
+  },
+  {
     id: 'reset',
     label: '回到右下角',
     async run({ resetWindow }) {

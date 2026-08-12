@@ -12,7 +12,7 @@ test('cockroach dependencies and interactions resolve from the registry', () => 
   assert.equal(resolved.animal.interactions.click, 'scare');
   assert.deepEqual(
     resolved.animal.interactions.menu.filter(Boolean),
-    ['pause', 'turbo', 'reset', 'quit']
+    ['pause', 'turbo', 'decrease-count', 'increase-count', 'reset', 'quit']
   );
   assert.equal(resolved.animal.renderer.options.deformation.legs.length, 3);
 });

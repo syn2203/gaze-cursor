@@ -107,6 +107,14 @@ body.scared #bubble {
   background: rgb(255 255 255 / 12%);
 }
 
+#pet-menu button:disabled {
+  color: rgb(255 247 238 / 42%);
+}
+
+#pet-menu button:disabled:hover {
+  background: transparent;
+}
+
 #pet-menu button[aria-pressed="true"]::after {
   content: "✓";
   float: right;

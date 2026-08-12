@@ -23,12 +23,13 @@ export class PetApp {
     this.bubble = document.querySelector('#bubble');
     this.menu = document.querySelector('#pet-menu');
     this.movingWindow = false;
+    this.petCount = 1;
   }
 
   async start() {
     this.configureView();
     this.buildMenu();
-    await this.refreshBounds();
+    await Promise.all([this.refreshBounds(), this.refreshPetCount()]);
     this.renderer = this.rendererFactory(this.pet, {
       ...this.animal.renderer.options,
       source: this.animal.view.source
@@ -69,7 +70,7 @@ export class PetApp {
     this.stage.addEventListener('pointerdown', (event) => this.startDrag(event));
     this.stage.addEventListener('pointermove', (event) => this.drag(event));
     this.stage.addEventListener('pointerup', (event) => this.finishDrag(event));
-    this.stage.addEventListener('contextmenu', (event) => this.showMenu(event));
+    this.stage.addEventListener('contextmenu', (event) => void this.showMenu(event));
     this.menu.addEventListener('click', (event) => {
       const button = event.target.closest?.('button[data-action]');
       if (button) void this.runAction(button.dataset.action);
@@ -90,6 +91,14 @@ export class PetApp {
         this.animal.motion.options
       );
     }
+  }
+
+  async refreshPetCount() {
+    this.petCount = await this.invoke('get_pet_count');
+  }
+
+  async setPetCount(count) {
+    this.petCount = await this.invoke('set_pet_count', { count });
   }
 
   async moveWindow() {
@@ -114,6 +123,8 @@ export class PetApp {
       invoke: this.invoke,
       motion: this.motion,
       motionStrategy: this.motionStrategy,
+      petCount: this.petCount,
+      setPetCount: (count) => this.setPetCount(count),
       resetWindow: () => this.resetWindow()
     };
   }
@@ -130,14 +141,18 @@ export class PetApp {
     for (const button of this.menu.querySelectorAll('button[data-action]')) {
       const action = this.registry.actions.get(button.dataset.action);
       button.textContent = typeof action.label === 'function' ? action.label(context) : action.label;
+      button.disabled = typeof action.disabled === 'function'
+        ? action.disabled(context)
+        : Boolean(action.disabled);
       if (action.pressed) button.setAttribute('aria-pressed', String(action.pressed(context)));
       else button.removeAttribute('aria-pressed');
     }
   }
 
-  showMenu(event) {
+  async showMenu(event) {
     event.preventDefault();
     this.motion.paused = true;
+    await this.refreshPetCount();
     this.renderMenu();
     this.menu.hidden = false;
     this.menu.style.left = `${clamp(event.clientX, 8, innerWidth - 166)}px`;

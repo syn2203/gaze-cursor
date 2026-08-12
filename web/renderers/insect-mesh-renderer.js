@@ -3,6 +3,7 @@ const VERTEX_SHADER = `
   attribute vec2 a_point;
   uniform float u_phase;
   uniform float u_aspect;
+  uniform vec2 u_bodyMotion;
   uniform vec2 u_outward;
   uniform vec2 u_legPivotX;
   uniform vec3 u_legPivotY;
@@ -32,6 +33,10 @@ const VERTEX_SHADER = `
   }
 
   vec2 deformInsect(vec2 point) {
+    float bodyPhase = u_phase * u_bodyMotion.y;
+    float bodyWeight = band(point.x, 0.5, 0.24) * band(point.y, 0.52, 0.36);
+    point = bend(point, vec2(0.5, 0.52), sin(bodyPhase) * u_bodyMotion.x, bodyWeight);
+
     float side = point.x < 0.5 ? 1.0 : -1.0;
     float oppositePhase = side < 0.0 ? 3.14159265 : 0.0;
     float outward = smoothstep(u_outward.x, u_outward.y, abs(point.x - 0.5));
@@ -123,6 +128,8 @@ function setVector(gl, program, name, values) {
 
 function setDeformation(gl, program, profile) {
   if (profile.legs.length !== 3) throw new Error('The insect mesh renderer requires three leg pairs');
+  const body = profile.body ?? { sway: 0, speed: 1 };
+  setVector(gl, program, 'u_bodyMotion', [body.sway, body.speed]);
   setVector(gl, program, 'u_outward', profile.outward);
   setVector(gl, program, 'u_legPivotX', profile.legPivotX);
   setVector(gl, program, 'u_legPivotY', profile.legs.map((leg) => leg.pivotY));
