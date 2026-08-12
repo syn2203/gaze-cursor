@@ -1,11 +1,15 @@
 use serde::Serialize;
 use tauri::{
-    AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, Position, WebviewWindow,
-    WebviewWindowBuilder,
+    AppHandle, LogicalPosition, Manager, PhysicalPosition, PhysicalSize, Position, WebviewUrl,
+    WebviewWindow, WebviewWindowBuilder,
 };
 
 const EDGE_MARGIN: f64 = 36.0;
 const MAX_PET_COUNT: u8 = 8;
+const HOLE_COUNT: u8 = 4;
+const HOLE_WINDOW_SIZE: f64 = 112.0;
+const HOLE_POSITIONS: [(f64, f64); HOLE_COUNT as usize] =
+    [(0.16, 0.20), (0.78, 0.18), (0.24, 0.72), (0.76, 0.68)];
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +27,15 @@ struct WindowBounds {
     y: f64,
     area: Rect,
     pet_size: Rect,
+}
+
+#[derive(Serialize)]
+struct HoleBounds {
+    id: u8,
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
 }
 
 fn to_logical_position(position: PhysicalPosition<i32>, scale: f64) -> LogicalPosition<f64> {
@@ -110,6 +123,18 @@ fn pet_count(app: &AppHandle) -> u8 {
         .count() as u8
 }
 
+fn raise_pet_windows(app: &AppHandle) -> Result<(), String> {
+    for index in 1..=MAX_PET_COUNT {
+        if let Some(window) = app.get_webview_window(&pet_label(index)) {
+            window
+                .set_always_on_top(false)
+                .and_then(|_| window.set_always_on_top(true))
+                .map_err(|error| error.to_string())?;
+        }
+    }
+    Ok(())
+}
+
 fn create_pet_window(app: &AppHandle, index: u8) -> Result<(), String> {
     let mut config = app
         .config()
@@ -124,7 +149,42 @@ fn create_pet_window(app: &AppHandle, index: u8) -> Result<(), String> {
         .map_err(|error| error.to_string())?
         .build()
         .map_err(|error| error.to_string())?;
-    move_to_spawn(&window, index)
+    move_to_spawn(&window, index)?;
+    raise_pet_windows(app)
+}
+
+fn hole_label(index: u8) -> String {
+    format!("hole-{index}")
+}
+
+fn move_hole_to_position(window: &WebviewWindow, index: u8) -> Result<(), String> {
+    let bounds = window_bounds(window)?;
+    let (x_ratio, y_ratio) = HOLE_POSITIONS[index as usize - 1];
+    let x = bounds.area.x + (bounds.area.width - bounds.pet_size.width) * x_ratio;
+    let y = bounds.area.y + (bounds.area.height - bounds.pet_size.height) * y_ratio;
+    window
+        .set_position(Position::Logical(LogicalPosition::new(x, y)))
+        .map_err(|error| error.to_string())
+}
+
+fn create_hole_window(app: &AppHandle, index: u8) -> Result<(), String> {
+    let mut config = app
+        .config()
+        .app
+        .windows
+        .first()
+        .cloned()
+        .ok_or_else(|| "The pet window configuration is missing".to_string())?;
+    config.label = hole_label(index);
+    config.url = WebviewUrl::App(format!("index.html?view=hole&hole={index}").into());
+    config.width = HOLE_WINDOW_SIZE;
+    config.height = HOLE_WINDOW_SIZE;
+    config.focus = false;
+    let window = WebviewWindowBuilder::from_config(app, &config)
+        .map_err(|error| error.to_string())?
+        .build()
+        .map_err(|error| error.to_string())?;
+    move_hole_to_position(&window, index)
 }
 
 #[tauri::command]
@@ -150,6 +210,42 @@ fn reset_pet_window(window: WebviewWindow) -> Result<WindowBounds, String> {
 #[tauri::command]
 fn get_pet_count(app: AppHandle) -> u8 {
     pet_count(&app)
+}
+
+#[tauri::command]
+fn get_holes(app: AppHandle) -> Result<Vec<HoleBounds>, String> {
+    (1..=HOLE_COUNT)
+        .map(|id| {
+            let window = app
+                .get_webview_window(&hole_label(id))
+                .ok_or_else(|| format!("Hole window {id} is missing"))?;
+            let scale = window.scale_factor().map_err(|error| error.to_string())?;
+            let position = to_logical_position(
+                window.outer_position().map_err(|error| error.to_string())?,
+                scale,
+            );
+            let size = to_logical_size(
+                window.outer_size().map_err(|error| error.to_string())?,
+                scale,
+            );
+            Ok(HoleBounds {
+                id,
+                x: position.x,
+                y: position.y,
+                width: size.width,
+                height: size.height,
+            })
+        })
+        .collect()
+}
+
+#[tauri::command]
+fn start_hole_drag(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    if !window.label().starts_with("hole-") {
+        return Err("Only hole windows can start a hole drag".to_string());
+    }
+    window.start_dragging().map_err(|error| error.to_string())?;
+    raise_pet_windows(&app)
 }
 
 #[tauri::command]
@@ -183,6 +279,10 @@ pub fn run() {
             if let Some(window) = app.get_webview_window("main") {
                 move_to_home(&window)?;
             }
+            for index in 1..=HOLE_COUNT {
+                create_hole_window(app.handle(), index)?;
+            }
+            raise_pet_windows(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -190,6 +290,8 @@ pub fn run() {
             move_pet_window,
             reset_pet_window,
             get_pet_count,
+            get_holes,
+            start_hole_drag,
             set_pet_count,
             quit_app
         ])

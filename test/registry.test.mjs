@@ -9,6 +9,7 @@ test('cockroach dependencies and interactions resolve from the registry', () => 
 
   assert.equal(resolved.animal.renderer.type, 'insect-mesh');
   assert.equal(resolved.animal.motion.type, 'wander');
+  assert.equal(resolved.animal.scene.type, 'tunnels');
   assert.equal(resolved.animal.interactions.click, 'scare');
   assert.deepEqual(
     resolved.animal.interactions.menu.filter(Boolean),
@@ -21,14 +22,17 @@ test('a new animal can compose custom renderer, motion, click, and menu behavior
   const registry = createRegistry();
   const renderer = () => {};
   const motion = { create() {}, step() {}, scare() {}, advanceGait() {} };
+  const scene = { create() {}, step() {} };
   const wave = { id: 'wave', label: '挥手', run() {} };
   registry.renderers.register('static', renderer);
   registry.motions.register('idle', motion);
+  registry.scenes.register('demo-scene', scene);
   registry.actions.register(wave.id, wave);
   registry.animals.register('demo', {
     id: 'demo',
     renderer: { type: 'static', options: {} },
     motion: { type: 'idle', options: {}, gaitCycleDistance: 1 },
+    scene: { type: 'demo-scene', options: {} },
     interactions: { click: 'wave', menu: ['wave'] }
   });
 
@@ -36,6 +40,7 @@ test('a new animal can compose custom renderer, motion, click, and menu behavior
 
   assert.equal(resolved.renderer, renderer);
   assert.equal(resolved.motion, motion);
+  assert.equal(resolved.scene, scene);
 });
 
 test('registry rejects duplicate and missing components with clear errors', () => {

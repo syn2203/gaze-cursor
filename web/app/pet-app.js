@@ -17,6 +17,7 @@ export class PetApp {
     this.animal = resolved.animal;
     this.motionStrategy = resolved.motion;
     this.rendererFactory = resolved.renderer;
+    this.sceneStrategy = resolved.scene;
 
     this.stage = document.querySelector('#stage');
     this.pet = document.querySelector('#pet');
@@ -30,6 +31,20 @@ export class PetApp {
     this.configureView();
     this.buildMenu();
     await Promise.all([this.refreshBounds(), this.refreshPetCount()]);
+    if (this.sceneStrategy) {
+      this.scene = await this.sceneStrategy.create({
+        invoke: this.invoke,
+        now: Date.now(),
+        random: Math.random,
+        options: this.animal.scene.options
+      });
+      if (this.sceneStrategy.refresh) {
+        this.sceneTimer = setInterval(() => {
+          void this.sceneStrategy.refresh(this.scene, { invoke: this.invoke })
+            .catch((error) => console.error('Failed to refresh the pet scene.', error));
+        }, this.animal.scene.refreshInterval ?? 1000);
+      }
+    }
     this.renderer = this.rendererFactory(this.pet, {
       ...this.animal.renderer.options,
       source: this.animal.view.source
@@ -202,10 +217,22 @@ export class PetApp {
   }
 
   tick() {
+    const now = Date.now();
     const previousX = this.motion.x;
     const previousY = this.motion.y;
-    this.motionStrategy.step(this.motion, this.bounds.area, this.bounds.petSize);
-    const distance = Math.hypot(this.motion.x - previousX, this.motion.y - previousY);
+    const sceneFrame = this.sceneStrategy?.step(this.scene, {
+      motion: this.motion,
+      area: this.bounds.area,
+      petSize: this.bounds.petSize,
+      now,
+      random: Math.random
+    });
+    if (!sceneFrame?.controlsMotion) {
+      this.motionStrategy.step(this.motion, this.bounds.area, this.bounds.petSize, now);
+    }
+    const distance = sceneFrame?.controlsMotion
+      ? sceneFrame.distance
+      : Math.hypot(this.motion.x - previousX, this.motion.y - previousY);
     const phase = this.motionStrategy.advanceGait(
       this.motion,
       distance,
@@ -213,7 +240,10 @@ export class PetApp {
     );
     this.renderer.setPhase(phase);
     this.pet.style.setProperty('--heading', `${this.motion.angle}deg`);
-    this.document.body.classList.toggle('scared', this.motion.boostUntil > Date.now());
+    this.pet.style.setProperty('--scene-scale', sceneFrame?.scale ?? 1);
+    this.pet.style.setProperty('--scene-opacity', sceneFrame?.opacity ?? 1);
+    this.document.body.classList.toggle('tunneling', Boolean(sceneFrame?.active));
+    this.document.body.classList.toggle('scared', this.motion.boostUntil > now);
     if (!this.motion.paused && !this.motion.dragging) void this.moveWindow();
   }
 }

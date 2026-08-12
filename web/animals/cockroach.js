@@ -39,6 +39,17 @@ export const cockroach = {
     gaitCycleDistance: 58,
     options: {}
   },
+  scene: {
+    type: 'tunnels',
+    refreshInterval: 500,
+    options: {
+      minInterval: 4500,
+      maxInterval: 8500,
+      approachSpeed: 165,
+      hiddenDuration: 600,
+      exitDuration: 850
+    }
+  },
   interactions: {
     click: 'scare',
     menu: ['pause', 'turbo', null, 'decrease-count', 'increase-count', null, 'reset', null, 'quit']

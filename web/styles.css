@@ -23,6 +23,10 @@ body {
   place-items: center;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 #stage {
   position: relative;
   width: 100%;
@@ -45,7 +49,8 @@ body {
   background-repeat: no-repeat;
   background-size: contain;
   pointer-events: auto;
-  transform: rotate(var(--heading, 0deg));
+  opacity: var(--scene-opacity, 1);
+  transform: rotate(var(--heading, 0deg)) scale(var(--scene-scale, 1));
   transform-origin: center;
   will-change: transform;
 }
@@ -74,6 +79,27 @@ body {
 body.scared #bubble {
   opacity: 1;
   transform: translateY(0) scale(1) rotate(7deg);
+}
+
+body.tunneling #bubble {
+  opacity: 0;
+}
+
+body[data-view="hole"] {
+  pointer-events: none;
+}
+
+#hole {
+  width: 106px;
+  height: 90px;
+  background: url("assets/hole-realistic.png") center / contain no-repeat;
+  cursor: grab;
+  filter: drop-shadow(0 4px 3px rgb(0 0 0 / 30%));
+  pointer-events: auto;
+}
+
+#hole:active {
+  cursor: grabbing;
 }
 
 #pet-menu {

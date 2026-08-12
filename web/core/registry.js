@@ -26,7 +26,8 @@ export function createRegistry() {
     animals: createCollection('animal'),
     actions: createCollection('action'),
     motions: createCollection('motion'),
-    renderers: createCollection('renderer')
+    renderers: createCollection('renderer'),
+    scenes: createCollection('scene')
   };
 }
 
@@ -41,6 +42,7 @@ export function resolveAnimal(registry, animalId) {
   return {
     animal,
     motion: registry.motions.get(animal.motion.type),
-    renderer: registry.renderers.get(animal.renderer.type)
+    renderer: registry.renderers.get(animal.renderer.type),
+    scene: animal.scene ? registry.scenes.get(animal.scene.type) : null
   };
 }
