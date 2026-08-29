@@ -1,5 +1,6 @@
 # ============ 依赖 ============
 node_modules/
+web/vendor/
 
 # ============ Rust / Tauri 编译产物 ============
 # 编译后的可执行文件、debug/release 构建（约 3.2G）

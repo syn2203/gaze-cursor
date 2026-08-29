@@ -1,16 +1,18 @@
 {
-  "name": "cockroach-desktop-pet",
+  "name": "native-gaze",
   "version": "1.0.0",
   "type": "module",
-  "description": "A mischievous cockroach desktop pet",
+  "description": "Privacy-first, on-device eye tracking with a standard webcam",
   "scripts": {
-    "start": "tauri dev",
-    "build": "tauri build",
-    "check": "node --check web/main.js && node --check web/bootstrap.js && node --check web/app/pet-app.js && node --check web/app/hole-app.js && node --check web/app/settings-app.js && node --check web/core/registry.js && node --check web/actions/default-actions.js && node --check web/animals/cockroach.js && node --check web/animals/realistic-insects.js && node --check web/motions/wander-motion.js && node --check web/renderers/insect-mesh-renderer.js && node --check web/scenes/tunnel-scene.js && cargo check --manifest-path src-tauri/Cargo.toml",
+    "start": "npm run sync:mediapipe && tauri dev",
+    "build": "npm run sync:mediapipe && tauri build",
+    "sync:mediapipe": "node scripts/sync-mediapipe.mjs",
+    "postinstall": "npm run sync:mediapipe",
+    "check": "node --check web/main.js && node --check web/gaze-math.js && node --check scripts/sync-mediapipe.mjs && cargo check --manifest-path src-tauri/Cargo.toml",
     "test": "node --test && cargo test --manifest-path src-tauri/Cargo.toml"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.11.1"
+    "@mediapipe/tasks-vision": "^1.0.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.11.4"

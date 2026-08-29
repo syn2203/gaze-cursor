@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default permissions for the desktop pet window",
-  "windows": ["main", "pet-*", "hole-*", "settings"],
+  "description": "Default permissions for the local eye tracking window",
+  "windows": ["main"],
   "permissions": ["core:default"]
 }

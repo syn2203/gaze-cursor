@@ -3,38 +3,85 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小强桌宠</title>
+    <meta name="color-scheme" content="dark">
+    <title>NativeGaze — 本地眼动追踪</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230a0d0c'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='7' fill='none' stroke='%23c7f04b' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c7f04b'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <main id="stage">
-      <div id="bubble" aria-hidden="true"></div>
-      <canvas id="pet" role="img"></canvas>
-    </main>
-
-    <div id="hole" role="img" aria-label="可拖动的小强洞穴" hidden></div>
-
-    <section id="settings" aria-labelledby="settings-title" hidden>
-      <header>
-        <p>DESKTOP INSECTS</p>
-        <h1 id="settings-title">桌宠设置</h1>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="NativeGaze 首页"><span class="brand-mark" aria-hidden="true"><i></i></span><span>NATIVEGAZE</span></a>
+        <div class="privacy-badge"><span></span> 本机实时处理 · 画面不上传</div>
       </header>
-      <fieldset>
-        <legend>昆虫种类</legend>
-        <div class="insect-options" data-insect-list></div>
-      </fieldset>
-      <fieldset>
-        <legend>桌宠数量</legend>
-        <div class="count-setting">
-          <input type="range" min="1" max="8" step="1" data-pet-count>
-          <output data-pet-count-value></output>
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div><p class="eyebrow">CAMERA-BASED EYE TRACKING</p><h1 id="page-title">让目光成为<br><em>新的指针。</em></h1></div>
+          <p class="intro">通过普通摄像头捕捉眼部关键点，在设备本地估算你的注视方向。先启动追踪，再用九点校准提高屏幕定位精度。</p>
+        </section>
+        <section class="workspace" aria-label="眼动追踪工作区">
+          <article class="camera-card">
+            <div class="camera-head">
+              <div><span class="section-index">01</span><div><h2>实时取景</h2><p id="camera-label">等待摄像头授权</p></div></div>
+              <div class="live-pill" id="live-pill"><i></i><span>OFFLINE</span></div>
+            </div>
+            <div class="viewport" id="viewport">
+              <video id="camera" autoplay muted playsinline></video><canvas id="landmarks" aria-hidden="true"></canvas>
+              <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              <div class="empty-state" id="empty-state"><div class="eye-glyph" aria-hidden="true"><span></span></div><strong>摄像头尚未启动</strong><p>画面仅用于本地关键点推理</p></div>
+              <div class="tracking-hint" id="tracking-hint" hidden>请让双眼保持在画面中央</div>
+            </div>
+            <div class="camera-actions">
+              <button class="primary" id="camera-toggle" type="button"><span class="button-icon">◉</span><span>启动追踪</span></button>
+              <label class="device-select"><span class="sr-only">选择摄像头</span><select id="camera-select" disabled><option value="">默认摄像头</option></select></label>
+            </div>
+          </article>
+          <aside class="control-panel">
+            <section class="status-card">
+              <div class="section-title"><span class="section-index">02</span><div><h2>追踪状态</h2><p>实时模型数据</p></div></div>
+              <div class="status-orbit" id="status-orbit"><div><strong id="status-main">待机</strong><span id="status-sub">启动摄像头以开始</span></div></div>
+              <dl class="metrics">
+                <div><dt>推理帧率</dt><dd><span id="fps">—</span> FPS</dd></div><div><dt>眼部开合</dt><dd><span id="eye-open">—</span></dd></div><div><dt>校准质量</dt><dd><span id="quality">未校准</span></dd></div>
+              </dl>
+            </section>
+            <section class="calibration-card">
+              <div class="section-title"><span class="section-index">03</span><div><h2>屏幕校准</h2><p>建立视线到屏幕的映射</p></div></div>
+              <div class="calibration-map" aria-hidden="true"><span></span><span></span><span></span><span></span><span class="active"></span><span></span><span></span><span></span><span></span></div>
+              <p class="calibration-copy">依次注视屏幕上的 9 个目标点。过程中保持头部自然稳定，约需 20 秒。</p>
+              <button class="secondary" id="calibrate" type="button" disabled>开始九点校准 <span>→</span></button>
+            </section>
+          </aside>
+        </section>
+        <footer><p><span></span> 建议距离摄像头 45–70 cm，并保持面部光线均匀</p><button id="overlay-toggle" type="button" aria-pressed="true">显示眼部关键点</button></footer>
+      </main>
+    </div>
+    <div class="gaze-cursor" id="gaze-cursor" hidden aria-hidden="true"><i></i></div>
+    <div class="calibration-overlay" id="calibration-overlay" hidden>
+      <div id="calibration-session">
+        <div class="calibration-progress"><span id="calibration-step">第 1 点 / 共 9 点</span><div><i id="calibration-bar"></i></div><button id="cancel-calibration" type="button">取消</button></div>
+        <div class="calibration-dots" id="calibration-dots" aria-label="校准进度">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
         </div>
-      </fieldset>
-      <p class="settings-status" data-settings-status>设置会立即应用</p>
-    </section>
-
-    <nav id="pet-menu" aria-label="桌宠菜单" hidden></nav>
-
+        <div class="calibration-target" id="calibration-target"><i></i></div>
+        <div class="calibration-message" role="status" aria-live="polite">
+          <strong id="calibration-title">将视线移到目标点</strong>
+          <span id="calibration-detail">保持头部不动，只移动眼睛</span>
+        </div>
+      </div>
+      <section class="calibration-result" id="calibration-result" hidden aria-live="assertive">
+        <div class="result-mark" id="result-mark">✓</div>
+        <p class="eyebrow">CALIBRATION COMPLETE</p>
+        <h2 id="result-title">校准成功</h2>
+        <p id="result-detail">视线映射已建立，可以开始使用。</p>
+        <dl>
+          <div><dt>校准质量</dt><dd id="result-quality">优秀</dd></div>
+          <div><dt>稳定样本</dt><dd id="result-samples">0</dd></div>
+          <div><dt>拟合误差</dt><dd id="result-error">0%</dd></div>
+        </dl>
+        <button class="primary" id="finish-calibration" type="button">开始使用</button>
+      </section>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <script type="module" src="main.js"></script>
   </body>
 </html>

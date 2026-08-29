@@ -1,56 +1,168 @@
-# 小强桌宠
+# NativeGaze
 
-使用附件照片制作的 Tauri 2 透明蟑螂桌面宠物。小强使用连续 WebGL 网格变形，身体会随步态轻微摆动，六条腿以错开的相位明显摆动，两根触须独立晃动，并按实际移动距离推进步态；自由漫游采用自然运动模型，并会随机钻进可拖动的写实桌面洞穴、从另一个洞穴重新出现。桌宠可以被拖动和点击互动，也默认放出 8 只小强各自独立运动。
+**Privacy-first, on-device eye tracking with a standard webcam.**
 
-## 结构
+NativeGaze 是一个基于 Tauri 2 和 MediaPipe Face Landmarker 的开源桌面眼动追踪应用。它使用普通 RGB 摄像头在设备本地提取眼角、眼睑和虹膜关键点，通过九点校准估算用户在应用窗口内的注视位置。
+
+> 所有摄像头画面和推理数据都留在本机。模型随应用打包，NativeGaze 运行时不需要网络连接。
+
+## 功能
+
+- 使用普通电脑摄像头实时检测 478 个面部关键点
+- 分别计算左右眼的虹膜局部坐标
+- 补偿轻微的头部偏航、俯仰和倾斜
+- 带逐点状态、采样进度和结果质量的九点校准
+- 自动剔除眨眼、头部移动和异常帧
+- 中值滤波与速度自适应平滑，兼顾稳定性和响应速度
+- 实时显示眼部轮廓、虹膜点、推理帧率和眼睛开合状态
+- 本地保存校准结果，不收集或上传生物特征数据
+
+## 工作原理
 
 ```text
-web/
-├── animals/       动物素材、动画参数与交互配置
-├── actions/       可复用的点击和菜单功能
-├── motions/       可替换的运动策略
-├── renderers/     可替换的渲染器
-├── scenes/        可替换的场景行为
-├── core/          注册表与依赖解析
-├── app/           与动物类型无关的桌宠运行时
-├── bootstrap.js   组装内置动物和能力
-└── main.js        选择动物并启动应用
+摄像头帧
+   ↓
+MediaPipe Face Landmarker（478 个关键点）
+   ↓
+左右眼局部坐标 + 头部姿态特征
+   ↓
+九点稳定样本采集（约 100–200 个样本）
+   ↓
+正则化非线性映射
+   ↓
+异常点过滤 + 自适应平滑
+   ↓
+窗口内注视坐标
 ```
 
-运行时通过注册表组合动物、动作、运动策略和渲染器。`index.html` 不包含动物素材或功能按钮，菜单由动物的 `interactions.menu` 动态生成，单击行为由 `interactions.click` 指定。URL 参数 `?animal=<id>` 用于选择已注册动物。
+眼部特征使用眼角连线建立局部坐标系，因此轻微歪头时虹膜位置仍保持相对稳定。校准模型同时使用左右眼坐标、二阶非线性项和头部姿态特征，并通过正则化降低过拟合。
 
-新增动物时：
+## 快速开始
 
-1. 在 `web/animals/` 新建一个声明式配置。
-2. 复用或新增 `motion`、`renderer` 和 `action`。
-3. 在 `web/bootstrap.js` 注册配置及其依赖。
+### 环境要求
 
-如果新动物也是三对足昆虫，可以直接复用 `insect-mesh` 渲染器，只需提供腿部和触须的网格变形参数；其他动物可以注册自己的渲染器，而不修改应用运行时。
+- Node.js 18 或更高版本
+- Rust stable toolchain
+- Tauri 2 对应的系统依赖
+- 可用的摄像头
 
-## 运行
+macOS 用户需要安装 Xcode Command Line Tools：
 
 ```bash
+xcode-select --install
+```
+
+### 安装与运行
+
+```bash
+git clone https://github.com/syn2203/native-gaze.git
+cd native-gaze
 npm install
 npm start
 ```
 
-## 操作
+首次点击“启动追踪”时，系统会请求摄像头权限。macOS 如果曾拒绝授权，请前往“系统设置 → 隐私与安全性 → 相机”重新开启。
 
-- 拖动：把小强拖到屏幕上的任意位置
-- 单击：吓它一下，它会短暂加速
-- 右键：暂停/继续、开启飞毛腿模式、增加/减少小强数量、复位或退出
+## 九点校准
 
-## 检查
+1. 将脸部保持在画面中央，距离摄像头约 45–70 cm。
+2. 点击“开始九点校准”。
+3. 保持头部自然稳定，只移动眼睛注视当前目标点。
+4. 页面会显示当前点编号和实时采样百分比。
+5. 当前点变成绿色勾选后，再跟随下一个目标点。
+6. 完成 9 个点后，确认校准质量、稳定样本数和拟合误差。
+7. 只有出现“校准成功”并点击“开始使用”后，本次校准才算完成。
+
+如果检测到眨眼或移动，采样会暂停或自动重试当前点，不需要手动点击。
+
+## 开发
+
+```bash
+# 同步 MediaPipe JavaScript/WASM 运行时
+npm run sync:mediapipe
+
+# JavaScript 语法检查 + Rust 检查
+npm run check
+
+# 算法测试 + Rust 测试
+npm test
+
+# 构建桌面安装包
+npm run build
+```
+
+### 项目结构
+
+```text
+native-gaze/
+├── web/
+│   ├── index.html                 # 应用界面与校准流程
+│   ├── main.js                    # 摄像头、推理和交互状态
+│   ├── gaze-math.js               # 特征提取、校准与滤波算法
+│   ├── models/                    # 本地 Face Landmarker 模型
+│   └── styles.css
+├── src-tauri/                     # Tauri 原生应用壳层与权限配置
+├── scripts/sync-mediapipe.mjs     # 同步 MediaPipe Web 运行时
+└── test/gaze-math.test.mjs        # 核心算法测试
+```
+
+## 平台状态
+
+| 平台 | 状态 | 说明 |
+| --- | --- | --- |
+| macOS | 已验证 | 已配置摄像头用途说明和 entitlement |
+| Windows | 待验证 | 依赖系统 WebView2 摄像头支持 |
+| Linux | 待验证 | 依赖 WebKitGTK 和系统摄像头权限配置 |
+
+欢迎提交其他平台的测试结果和修复。
+
+## 隐私
+
+NativeGaze 的设计原则是本地优先：
+
+- 摄像头帧只在应用内存中处理
+- 不录制或写入视频文件
+- 不上传面部、虹膜或注视数据
+- MediaPipe 模型和 WASM 运行时随应用本地提供
+- 校准参数只保存在本机 WebView 的 `localStorage`
+
+## 已知局限
+
+普通 RGB 摄像头只能提供近似注视位置，不能替代专业红外眼动仪。以下情况会降低精度：
+
+- 强逆光或面部照明不均匀
+- 眼镜镜片反光
+- 摄像头分辨率或帧率过低
+- 校准后大幅改变坐姿、屏幕距离或摄像头位置
+- 大角度侧脸或频繁移动头部
+
+当前注视光标仅作用于 NativeGaze 应用窗口，不会控制系统鼠标。
+
+## Roadmap
+
+- [ ] 校准后的独立精度验证流程
+- [ ] 多显示器与全屏坐标映射
+- [ ] 眨眼确认和停留点击
+- [ ] 系统级鼠标控制与无障碍权限引导
+- [ ] Windows 与 Linux 安装包验证
+- [ ] 可导出的匿名调试指标
+
+## 贡献
+
+欢迎 Issue 和 Pull Request。提交代码前请确保：
 
 ```bash
 npm run check
 npm test
 ```
 
-打包原生应用：
+修复追踪或校准问题时，请描述摄像头型号、系统版本、光照条件以及可复现步骤，但不要上传包含个人面部的原始视频。
 
-```bash
-npm run build
-```
+## License
 
-> macOS 的透明 WebView 需要 Tauri 的私有 API，因此这个版本不适合提交 Mac App Store，但可直接构建、签名和分发。
+NativeGaze 的源代码使用 [MIT License](LICENSE)。MediaPipe 运行时和模型保留其各自的上游许可，详情见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+## 致谢
+
+- [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) 提供实时人脸关键点能力
+- [Tauri](https://tauri.app/) 提供跨平台桌面应用运行时

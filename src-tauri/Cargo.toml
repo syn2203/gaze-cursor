@@ -1,20 +1,16 @@
 [package]
-name = "cockroach-desktop-pet"
+name = "native-gaze"
 version = "1.0.0"
-description = "A mischievous cockroach desktop pet"
+description = "Privacy-first local eye tracking with a standard webcam"
 authors = ["shiyanan"]
 edition = "2021"
 
 [lib]
-name = "cockroach_desktop_pet_lib"
+name = "native_gaze_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-tauri = { version = "2", features = ["macos-private-api", "tray-icon"] }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWindow"] }
+tauri = { version = "2", features = [] }

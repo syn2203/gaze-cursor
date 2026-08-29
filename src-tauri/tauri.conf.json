@@ -1,36 +1,23 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "小强桌宠",
+  "productName": "NativeGaze",
   "version": "1.0.0",
-  "identifier": "com.shiyanan.cockroach-pet",
-  "build": {
-    "frontendDist": "../web"
-  },
+  "identifier": "com.syn2203.nativegaze",
+  "build": { "frontendDist": "../web" },
   "app": {
-    "withGlobalTauri": true,
-    "macOSPrivateApi": true,
-    "windows": [
-      {
-        "label": "main",
-        "title": "小强桌宠",
-        "width": 286,
-        "height": 286,
-        "resizable": false,
-        "decorations": false,
-        "transparent": true,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
-        "shadow": false,
-        "visibleOnAllWorkspaces": true,
-        "acceptFirstMouse": true
-      }
-    ],
-    "security": {
-      "csp": null
-    }
+    "windows": [{
+      "label": "main",
+      "title": "NativeGaze — 本地眼动追踪",
+      "width": 1180,
+      "height": 820,
+      "minWidth": 760,
+      "minHeight": 680,
+      "resizable": true,
+      "decorations": true,
+      "transparent": false,
+      "center": true
+    }],
+    "security": { "csp": null }
   },
-  "bundle": {
-    "active": true,
-    "targets": "all"
-  }
+  "bundle": { "active": true, "targets": "all", "macOS": { "entitlements": "Entitlements.plist" } }
 }
