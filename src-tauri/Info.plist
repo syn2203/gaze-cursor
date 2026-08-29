@@ -2,5 +2,5 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>NSCameraUsageDescription</key>
-  <string>NativeGaze 使用摄像头在本机检测眼部关键点并估算注视方向，视频画面不会上传。</string>
+  <string>GazeCursor 使用摄像头在本机检测眼部关键点并估算注视方向，视频画面不会上传。</string>
 </dict></plist>

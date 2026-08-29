@@ -1,3 +1,3 @@
 fn main() {
-    native_gaze_lib::run();
+    gaze_cursor_lib::run();
 }

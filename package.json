@@ -1,5 +1,5 @@
 {
-  "name": "native-gaze",
+  "name": "gaze-cursor",
   "version": "1.0.0",
   "type": "module",
   "description": "Privacy-first, on-device eye tracking with a standard webcam",

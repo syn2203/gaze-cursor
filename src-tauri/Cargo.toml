@@ -1,12 +1,12 @@
 [package]
-name = "native-gaze"
+name = "gaze-cursor"
 version = "1.0.0"
 description = "Privacy-first local eye tracking with a standard webcam"
 authors = ["shiyanan"]
 edition = "2021"
 
 [lib]
-name = "native_gaze_lib"
+name = "gaze_cursor_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

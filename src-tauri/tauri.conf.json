@@ -1,13 +1,13 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "NativeGaze",
+  "productName": "GazeCursor",
   "version": "1.0.0",
-  "identifier": "com.syn2203.nativegaze",
+  "identifier": "com.syn2203.gazecursor",
   "build": { "frontendDist": "../web" },
   "app": {
     "windows": [{
       "label": "main",
-      "title": "NativeGaze — 本地眼动追踪",
+      "title": "GazeCursor — 本地眼动追踪",
       "width": 1180,
       "height": 820,
       "minWidth": 760,

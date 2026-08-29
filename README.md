@@ -1,10 +1,10 @@
-# NativeGaze
+# GazeCursor
 
 **Privacy-first, on-device eye tracking with a standard webcam.**
 
-NativeGaze 是一个基于 Tauri 2 和 MediaPipe Face Landmarker 的开源桌面眼动追踪应用。它使用普通 RGB 摄像头在设备本地提取眼角、眼睑和虹膜关键点，通过九点校准估算用户在应用窗口内的注视位置。
+GazeCursor（视线光标）是一个基于 Tauri 2 和 MediaPipe Face Landmarker 的开源桌面眼动追踪应用。它使用普通 RGB 摄像头在设备本地提取眼角、眼睑和虹膜关键点，通过九点校准估算用户在应用窗口内的注视位置。
 
-> 所有摄像头画面和推理数据都留在本机。模型随应用打包，NativeGaze 运行时不需要网络连接。
+> 所有摄像头画面和推理数据都留在本机。模型随应用打包，GazeCursor 运行时不需要网络连接。
 
 ## 功能
 
@@ -55,8 +55,8 @@ xcode-select --install
 ### 安装与运行
 
 ```bash
-git clone https://github.com/syn2203/native-gaze.git
-cd native-gaze
+git clone https://github.com/syn2203/gaze-cursor.git
+cd gaze-cursor
 npm install
 npm start
 ```
@@ -94,7 +94,7 @@ npm run build
 ### 项目结构
 
 ```text
-native-gaze/
+gaze-cursor/
 ├── web/
 │   ├── index.html                 # 应用界面与校准流程
 │   ├── main.js                    # 摄像头、推理和交互状态
@@ -118,7 +118,7 @@ native-gaze/
 
 ## 隐私
 
-NativeGaze 的设计原则是本地优先：
+GazeCursor 的设计原则是本地优先：
 
 - 摄像头帧只在应用内存中处理
 - 不录制或写入视频文件
@@ -136,7 +136,7 @@ NativeGaze 的设计原则是本地优先：
 - 校准后大幅改变坐姿、屏幕距离或摄像头位置
 - 大角度侧脸或频繁移动头部
 
-当前注视光标仅作用于 NativeGaze 应用窗口，不会控制系统鼠标。
+当前注视光标仅作用于 GazeCursor 应用窗口，不会控制系统鼠标。
 
 ## Roadmap
 
@@ -160,7 +160,7 @@ npm test
 
 ## License
 
-NativeGaze 的源代码使用 [MIT License](LICENSE)。MediaPipe 运行时和模型保留其各自的上游许可，详情见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+GazeCursor 的源代码使用 [MIT License](LICENSE)。MediaPipe 运行时和模型保留其各自的上游许可，详情见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 致谢
 
